@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Community Notice Board</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f7f9fb;
+      color: #333;
+    }
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #004d99;
+      padding: 1rem 2rem;
+      color: white;
+    }
+    .navbar h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 1.5rem;
+    }
+    .nav-links li a {
+      text-decoration: none;
+      color: white;
+      font-weight: bold;
+    }
+    .nav-links li a:hover {
+      color: #ffcc00;
+    }
+    main {
+      padding: 2rem;
+      max-width: 900px;
+      margin: auto;
+    }
+    section {
+      margin-bottom: 2.5rem;
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    section h2 {
+      border-bottom: 2px solid #004d99;
+      padding-bottom: 0.5rem;
+    }
+    .content a {
+      display: inline-block;
+      margin-top: 0.5rem;
+      color: #004d99;
+      font-weight: bold;
+    }
+    footer {
+      background: #004d99;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+  </style>
+
+  <!-- ✅ Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAqIMxZaK3ZXDpxXlY6OvSuHI1rh7L_ox8",
+      authDomain: "society-updates.firebaseapp.com",
+      projectId: "society-updates",
+      storageBucket: "society-updates.appspot.com",
+      messagingSenderId: "532359450543",
+      appId: "1:532359450543:web:8f6e1bc2f8e3f945d9a95a"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Generic function to load Firestore data
+    function loadSection(collection, elementId, icon) {
+      const list = document.getElementById(elementId);
+      list.innerHTML = "Loading...";
+      db.collection(collection).orderBy("timestamp", "desc").limit(3).get()
+        .then(snapshot => {
+          list.innerHTML = '';
+          snapshot.forEach(doc => {
+            const p = document.createElement("p");
+            p.textContent = icon + " " + doc.data().text;
+            list.appendChild(p);
+          });
+        })
+        .catch(err => {
+          list.innerHTML = "Error loading data.";
+          console.error(`Error loading ${collection}:`, err);
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSection("announcements", "announcement-list", "📢");
+      loadSection("events", "event-list", "🎉");
+      loadSection("marketplace", "marketplace-list", "🛍️");
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <h1>Community Notice Board</h1>
+      <ul class="nav-links">
+        <li><a href="announcements.html">Announcements</a></li>
+        <li><a href="events.html">Events</a></li>
+        <li><a href="marketplace.html">Marketplace</a></li>
+        <li><a href="admin.html">🔒 Admin Login</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>📢 Latest Announcements</h2>
+      <div id="announcement-list">Loading announcements...</div>
+      <div class="content"><a href="announcements.html">View All</a></div>
+    </section>
+
+    <section>
+      <h2>🎉 Upcoming Events</h2>
+      <div id="event-list">Loading events...</div>
+      <div class="content"><a href="events.html">View All</a></div>
+    </section>
+
+    <section>
+      <h2>🛍️ Buy / Sell / Rent</h2>
+      <div id="marketplace-list">Loading items...</div>
+      <div class="content"><a href="marketplace.html">View All</a></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Community Notice Board. All rights reserved.</p>
+  </footer>
+</body>
+</html>

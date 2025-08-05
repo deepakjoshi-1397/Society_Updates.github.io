@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f4f4f4; }
+    .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; }
+    input, textarea, button { width: 100%; margin: 8px 0; padding: 10px; }
+    h3 { margin-top: 2rem; }
+    #logoutBtn { background: crimson; color: white; }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h2>🔐 Admin Login</h2>
+    <input type="email" id="email" placeholder="Email" />
+    <input type="password" id="password" placeholder="Password" />
+    <button id="loginBtn">Login</button>
+    <button id="logoutBtn" style="display:none;">Logout</button>
+
+    <div id="adminPanel" style="display:none;">
+      <!-- ANNOUNCEMENTS -->
+      <h3>📢 Add Announcement</h3>
+      <textarea id="announcementText" placeholder="Enter announcement..."></textarea>
+      <button onclick="postData('announcements', 'announcementText')">Post</button>
+      <ul id="announcementList"></ul>
+
+      <!-- EVENTS -->
+      <h3>🎉 Add Event</h3>
+      <textarea id="eventText" placeholder="Enter event..."></textarea>
+      <button onclick="postData('events', 'eventText')">Post</button>
+      <ul id="eventList"></ul>
+
+      <!-- MARKETPLACE -->
+      <h3>🛍️ Add Marketplace Item</h3>
+      <textarea id="marketText" placeholder="Enter item to sell/buy/rent..."></textarea>
+      <button onclick="postData('marketplace', 'marketText')">Post</button>
+      <ul id="marketList"></ul>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAqIMxZaK3ZXDpxXlY6OvSuHI1rh7L_ox8",
+      authDomain: "society-updates.firebaseapp.com",
+      projectId: "society-updates",
+      storageBucket: "society-updates.appspot.com",
+      messagingSenderId: "532359450543",
+      appId: "1:532359450543:web:8f6e1bc2f8e3f945d9a95a"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const adminPanel = document.getElementById('adminPanel');
+
+    loginBtn.onclick = () => {
+      const email = document.getElementById('email').value;
+      const pass = document.getElementById('password').value;
+      auth.signInWithEmailAndPassword(email, pass)
+        .then(() => {
+          loginBtn.style.display = 'none';
+          logoutBtn.style.display = 'block';
+          adminPanel.style.display = 'block';
+          document.getElementById('email').style.display = 'none';
+          document.getElementById('password').style.display = 'none';
+          loadData();
+        })
+        .catch(e => alert("Login Failed: " + e.message));
+    };
+
+    logoutBtn.onclick = () => auth.signOut().then(() => location.reload());
+
+    function postData(collection, inputId) {
+      const text = document.getElementById(inputId).value.trim();
+      if (!text) return;
+      db.collection(collection).add({
+        text,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      }).then(() => {
+        alert("Posted!");
+        document.getElementById(inputId).value = '';
+        loadData();
+      });
+    }
+
+    function loadData() {
+      loadList('announcements', 'announcementList');
+      loadList('events', 'eventList');
+      loadList('marketplace', 'marketList');
+    }
+
+    function loadList(collection, listId) {
+      const list = document.getElementById(listId);
+      list.innerHTML = '';
+      db.collection(collection).orderBy("timestamp", "desc").get()
+        .then(snapshot => {
+          snapshot.forEach(doc => {
+            const li = document.createElement('li');
+            li.textContent = doc.data().text;
+            const del = document.createElement('button');
+            del.textContent = 'Delete';
+            del.style.marginLeft = '10px';
+            del.onclick = () => {
+              db.collection(collection).doc(doc.id).delete().then(() => loadList(collection, listId));
+            };
+            li.appendChild(del);
+            list.appendChild(li);
+          });
+        });
+    }
+  </script>
+</body>
+</html>
